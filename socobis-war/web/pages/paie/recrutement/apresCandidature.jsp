@@ -46,8 +46,7 @@
         Candidatures candidatures = new Candidatures();
         candidatures.setId(id);
         String idPersonnel = candidatures.embaucher(u.getUser().getTuppleID());
-        String destination = lien + "?but=personnel/personnel-fiche.jsp&id="
-                + java.net.URLEncoder.encode(idPersonnel, "UTF-8");
+        String destination = lien + "?but=personnel/personnel-liste.jsp";
         response.sendRedirect(destination);
         return;
 <% }

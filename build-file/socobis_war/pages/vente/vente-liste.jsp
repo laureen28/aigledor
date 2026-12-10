@@ -16,7 +16,6 @@
 <%@ page import="java.sql.Date" %>
 <%@ page import="java.util.Map" %>
 <%@ page import="java.util.HashMap" %>
-<%@ page import="vente.Vente" %>
 <%@ page import="affichage.Liste" %>
 <%@ page import="bean.TypeObjet" %>
 <%@ page import="java.time.ZoneId" %>
@@ -25,6 +24,7 @@
 <%@ page import="user.UserEJB" %>
 <%@ page import="annexe.Point" %>
 <%@ page import="magasin.Magasin" %>
+<%@ page import="bean.ClassMAPTable" %>
 
 <% try{
     UserEJB us = (user.UserEJB) session.getValue("u");
@@ -43,10 +43,6 @@
     LocalDate monday = today.with(previousOrSame(MONDAY));
     LocalDate sunday = today.with(nextOrSame(SUNDAY));
 
-
-
-
-
     if (request.getParameter("devise") != null && request.getParameter("devise").compareToIgnoreCase("") != 0) {
         bc.setNomTable(request.getParameter("devise"));
     } else {
@@ -56,7 +52,9 @@
     String[] listeInt = {"daty","datyprevu","montantttc","montantpaye","montantreste","montantTtcAr","montantpayeAr","montantresteAr","heureSaisie"};
     String[] libEntete = {"id", "datyprevu", "heureSaisie", "designation","idClientLib","idDevise","referencefacture","numerofacture","montantttc","montantpaye", "montantreste","montantTtcAr","montantpayeAr","montantresteAr","provincelib", "etatlib"};
     String[] libEnteteAffiche = {"Ref.", "Date", "Heure de Saisie", "D&eacute;signation","Client","devise","R&eacute;f&eacute;rence de la facture","Num&eacute;ro de la facture","Montant TTC","Montant Pay&eacute;","Montant restant","Montant TTC (Ar)","Montant pay&eacute; (Ar)","Montant restant (Ar)", "Zone", "&Eacute;tat"};
+    
     PageRecherche pr = new PageRecherche(bc, request, listeCrt, listeInt, 3, libEntete, libEntete.length);
+    
     if(request.getParameter("etat")!=null && request.getParameter("etat").compareToIgnoreCase("")!=0) {
         pr.setAWhere(" and etat=" + request.getParameter("etat"));
     }
@@ -76,13 +74,14 @@
             pr.setAWhere(pr.getAWhere()+" and (reste>0  and id not in (select val from livraisonFictif))");
         }
     }
-//    pr.setAWhere(pr.getAWhere()+ " order by daty desc");
+    
     pr.setTitre("Liste des factures client");
     pr.setUtilisateur(us);
     pr.setLien((String) session.getValue("lien"));
     pr.setApres("vente/vente-liste.jsp");
-    //pr.setOrdre(" order by daty desc");
+    
     String[] colSomme = { "montantttc", "montantpaye", "montantreste", "montantTtcAr", "montantpayeAr", "montantresteAr" };
+    
     pr.getFormu().getChamp("id").setLibelle("Ref.");
     pr.getFormu().getChamp("idClientLib").setLibelle("Client");
     pr.getFormu().getChamp("idClientLib").setPageAppelComplete("client.Client", "nom", "CLIENT");
@@ -96,8 +95,6 @@
     pr.getFormu().getChamp("daty2").setDefaut(utilitaire.Utilitaire.dateDuJour());
     pr.getFormu().getChamp("montantttc1").setLibelle("Montant TTC min");
     pr.getFormu().getChamp("montantttc2").setLibelle("Montant TTC Max");
-//    pr.getFormu().getChamp("datelivraison1").setLibelle("Date de livraison min");
-//    pr.getFormu().getChamp("datelivraison2").setLibelle("Date de livraison max");
     pr.getFormu().getChamp("montantpaye1").setLibelle("Montant Pay&eacute; min");
     pr.getFormu().getChamp("montantpaye2").setLibelle("Montant Pay&eacute; Max");
     pr.getFormu().getChamp("montantreste1").setLibelle("Montant restant min");
@@ -108,42 +105,23 @@
     pr.getFormu().getChamp("montantpayeAr2").setLibelle("Montant pay&eacute; (Ar) max");
     pr.getFormu().getChamp("montantresteAr1").setLibelle("Montant restant (Ar) min");
     pr.getFormu().getChamp("montantresteAr2").setLibelle("Montant restant (Ar) max");
-
     pr.getFormu().getChamp("heureSaisie1").setLibelle("Heure de saisie Min");
     pr.getFormu().getChamp("heureSaisie2").setLibelle("Heure de saisie Max");
     pr.getFormu().getChamp("heureSaisie1").setType("time");
     pr.getFormu().getChamp("heureSaisie2").setType("time");
-
-
-
-//    pr.getFormu().getChamp("montantttc1").setLibelle("Montant TTC Min");
-//    pr.getFormu().getChamp("montantttc2").setLibelle("Montant TTC Max");
-//    pr.getFormu().getChamp("montantpaye1").setLibelle("Montant pay&eacute; Min");
-//    pr.getFormu().getChamp("montantpaye2").setLibelle("Montant pay&eacute; Max");
-//    pr.getFormu().getChamp("montantreste1").setLibelle("Montant Restant Min");
-//    pr.getFormu().getChamp("montantreste2").setLibelle("Montant Restant Max");
-
-    pr.getFormu().getChamp("daty2").setDefaut(utilitaire.Utilitaire.dateDuJour());
-
     pr.getFormu().getChamp("datyprevu1").setLibelle("&Eacute;ch&eacute;ance Min");
     pr.getFormu().getChamp("datyprevu2").setLibelle("&Eacute;ch&eacute;ance Max");
 
-
-
     TypeObjet prov = new TypeObjet();
     prov.setNomTable("province");
-
     Liste[] liste = new Liste[3];
-
     Point point = new Point();
     point.setNomTable("point");
     liste[0] = new Liste("idMagasin",point, "val","id");
     liste[0].setLibelle("POINT");
     liste[0].setDefaut(us.getPointEncours().getId());
-
     liste[1] = new Liste("provincelib",prov,"val","val");
     liste[1].setLibelle("Province");
-
     Liste listemode = new Liste("modelivraison");
     String[] aff = new String[]{"Tous", "LIVRAISON","RECUPERATION"};
     String[] affVal = new String[]{"%", "1","2"};
@@ -159,7 +137,6 @@
     lienTab.put("Livrer",pr.getLien() + "?but=bondelivraison-client/apresLivraisonFacture.jsp&bute=vente/encaissement-modif.jsp" + pr.getFormu().getChamp("id").getValeur()+"");
     pr.getTableau().setLienClicDroite(lienTab);
 
-    //Definition des lienTableau et des colonnes de lien
     String[] lienTableau = {pr.getLien() + "?but=vente/vente-fiche.jsp"};
     String[] colonneLien = {"id"};
     String[] enteteRecap = {"","Nombres","Somme des montants TTC","Somme des montants pay&eacute;s","Somme des montants restants","Somme TTC (Ar)","Somme pay&eacute; (Ar)","Somme restant (Ar)"};
@@ -185,6 +162,28 @@
                     "                    <i class=\"material-symbols-rounded\">add</i>  Saisir une facture client" +
                     "                </a>"
     );
+
+    // --- CALCUL DES SOMMES DE LA PAGE EN COURS ---
+    ClassMAPTable[] listePage = pr.getListe();
+    double pageTotalTtc = 0;
+    double pageTotalPaye = 0;
+    double pageTotalReste = 0;
+    double pageTotalTtcAr = 0;
+    double pageTotalPayeAr = 0;
+    double pageTotalResteAr = 0;
+
+    if (listePage != null) {
+        for (ClassMAPTable obj : listePage) {
+            VenteLib vente = (VenteLib) obj;
+            pageTotalTtc += vente.getMontantttc();
+            pageTotalPaye += vente.getMontantpaye();
+            pageTotalReste += vente.getMontantreste();
+            pageTotalTtcAr += vente.getMontantTtcAr();
+            pageTotalPayeAr += vente.getMontantpayeAr();
+            pageTotalResteAr += vente.getMontantresteAr();
+        }
+    }
+    // ---------------------------------------------
 
 %>
 <script>
@@ -247,13 +246,43 @@
             </div>
 
         </form>
-        <%
-            out.println(pr.getTableauRecap().getHtml());%>
+
+        <!-- RÉCAPITULATIF GLOBAL ET NOUVELLE LIGNE -->
+        <div class="box table-box" style="margin-bottom: 15px;">
+            <div class="box-body" style="padding: 0;">
+                <%
+                    out.println(pr.getTableauRecap().getHtml());
+                %>
+                <table class="table" style="margin-bottom: 0; border-top: 1px solid #ddd;">
+                    <tbody>
+                        <tr style="background-color: #fcf8e3;">
+                            <!-- 1. Colonne pour s'aligner sous le mot "Total" -->
+                            <td style="width: 15%; font-weight: bold;">Page <%= pr.getNumPage() %></td>
+                            
+                            <!-- 2. Nombre de lignes sous "Nombres" -->
+                            <td style="font-weight: bold;"><%= pr.getListe().length %></td>
+                            
+                            <!-- 3. Sommes alignées -->
+                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalTtc)) %></td>
+                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalPaye)) %></td>
+                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalReste)) %></td>
+                            
+                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalTtcAr)) %></td>
+                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalPayeAr)) %></td>
+                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalResteAr)) %></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         <br>
 
+        <!-- LE TABLEAU DES VENTES -->
         <%
             out.println(pr.getTableau().getHtml());
         %>
+        
         <div class="row justify-content-center d-none">
             <div class="col-md-12 d-flex justify-content-right">
                 <div class="box box-primary">
@@ -279,7 +308,6 @@
 </div>
 <script>
     function exportPDF() {
-        // Récupération des champs
         var daty1Value = document.getElementById("daty1").value;
         var daty2Value = document.getElementById("daty2").value;
         var idValue = document.getElementById("id").value;
@@ -293,12 +321,10 @@
             + "&designation=" + encodeURIComponent(designationValue)
             + "&idClientLib=" + encodeURIComponent(idClientLibValue)
 
-
         var exportButton = document.getElementById("export-btn");
         exportButton.href = exportUrl;
     }
     function exportPDFEncaisser() {
-        // Récupération des champs
         var daty1Value = document.getElementById("daty1").value;
         var daty2Value = document.getElementById("daty2").value;
         var idValue = document.getElementById("id").value;
@@ -314,18 +340,15 @@
             + "&idClientLib=" + encodeURIComponent(idClientLibValue)
             + "&provincelib=" + encodeURIComponent(provincelib)
 
-
         var exportButton = document.getElementById("export-btn-encaissement");
         exportButton.href = exportUrl;
     }
     function exportPDFAvecDetails() {
-        // Récupération des champs
         var daty1Value = document.getElementById("daty1").value;
         var daty2Value = document.getElementById("daty2").value;
         var idValue = document.getElementById("id").value;
         var designationValue = document.getElementById("designation").value;
         var idClientLibValue = document.getElementById("idClientLib").value;
-
 
         var exportUrl = "${pageContext.request.contextPath}/ExportPDF?action=vente_liste_mere_fille"
             + "&daty1=" + encodeURIComponent(daty1Value)
@@ -334,12 +357,10 @@
             + "&designation=" + encodeURIComponent(designationValue)
             + "&idClientLib=" + encodeURIComponent(idClientLibValue)
 
-
         var exportButton = document.getElementById("export-btn-details");
         exportButton.href = exportUrl;
     }
     function exportExcel() {
-        // Récupération des champs
         var daty1Value = document.getElementById("daty1").value;
         var daty2Value = document.getElementById("daty2").value;
         var idValue = document.getElementById("id").value;
@@ -353,18 +374,15 @@
             + "&designation=" + encodeURIComponent(designationValue)
             + "&idClientLib=" + encodeURIComponent(idClientLibValue)
 
-
         var exportButton = document.getElementById("export-btn-excel");
         exportButton.href = exportUrl;
     }
     function exportReportingJournalier() {
-        // Récupération des champs
         var daty1Value = document.getElementById("daty1").value;
         var daty2Value = document.getElementById("daty2").value;
         var idValue = document.getElementById("id").value;
         var designationValue = document.getElementById("designation").value;
         var idClientLibValue = document.getElementById("idClientLib").value;
-        // var idModePaiementValue = document.getElementById("idmodepaiement").value;
 
         var exportUrl = "${pageContext.request.contextPath}/ExportPDF?action=reporting_journalier"
             + "&daty1=" + encodeURIComponent(daty1Value)
@@ -372,8 +390,6 @@
             + "&id=" + encodeURIComponent(idValue)
             + "&designation=" + encodeURIComponent(designationValue)
             + "&idClientLib=" + encodeURIComponent(idClientLibValue);
-        // + "&idmodepaiement=" + encodeURIComponent(idModePaiementValue);
-
 
         var exportButton = document.getElementById("reporting-journalier");
         exportButton.href = exportUrl;
@@ -387,11 +403,6 @@
 </script>
 <%
     }catch(Exception e){
-
         e.printStackTrace();
     }
 %>
-
-
-
-

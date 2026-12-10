@@ -6,6 +6,14 @@
 <%@ page import="paie.recrutement.RecrutementAccess" %>
 <%@ page import="user.UserEJB" %>
 
+<%!
+    private String escapeCandidatureError(String value) {
+        if (value == null) return "";
+        return value.replace("&", "&amp;").replace("<", "&lt;")
+                .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
+    }
+%>
+
 <% try{
     RecrutementAccess.verifier((UserEJB) session.getValue("u"));
     String etat = request.getParameter("etat");
@@ -115,8 +123,17 @@
 <% } catch (Exception e) {
   e.printStackTrace();
 %>
-<script language="JavaScript"> alert('Impossible de charger la liste des candidatures. Consultez le journal WildFly pour le détail.');
-    history.back();
-</script>
+<div class="content-wrapper">
+    <section class="content-header">
+        <h1>Liste des candidatures</h1>
+    </section>
+    <section class="content">
+        <div class="alert alert-danger">
+            Impossible de charger la liste des candidatures :
+            <%= escapeCandidatureError(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()) %>
+            Vérifiez que les migrations 2026-11-20, 2026-11-23 et 2026-11-25 ont été exécutées.
+        </div>
+    </section>
+</div>
 <% }%>
 

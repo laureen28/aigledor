@@ -1,5 +1,13 @@
+<%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" %>
 <%@page import="affichage.PageRecherche"%>
 <%@page import="personnel.PersonnelComplet"%>
+<%!
+    private String personnelListeEscape(String value) {
+        if (value == null) return "";
+        return value.replace("&", "&amp;").replace("<", "&lt;")
+                .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
+    }
+%>
 <%
     try {
         PersonnelComplet personnel = new PersonnelComplet();
@@ -11,7 +19,7 @@
         pageRecherche.setUtilisateur((user.UserEJB) session.getValue("u"));
         pageRecherche.setLien((String) session.getValue("lien"));
         pageRecherche.setApres("personnel/personnel-liste.jsp");
-        pageRecherche.creerObjetPage(colonnes, null);
+        pageRecherche.creerObjetPage(colonnes, new String[0]);
         pageRecherche.getTableau().setLien(new String[]{pageRecherche.getLien() + "?but=personnel/personnel-fiche.jsp"});
         pageRecherche.getTableau().setColonneLien(new String[]{"id"});
         pageRecherche.getTableau().setLibelleAffiche(entetes);
@@ -36,5 +44,14 @@
 </div>
 <% } catch (Exception e) {
     e.printStackTrace(); %>
-<div class="alert alert-danger">Impossible de charger la liste.</div>
+<div class="content-wrapper">
+    <section class="content-header"><h1>Liste du personnel</h1></section>
+    <section class="content">
+        <div class="alert alert-danger">
+            Impossible de charger la liste du personnel :
+            <%=personnelListeEscape(e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage())%>
+            Vérifiez que les migrations RH ont été exécutées dans la base utilisée par WildFly.
+        </div>
+    </section>
+</div>
 <% } %>

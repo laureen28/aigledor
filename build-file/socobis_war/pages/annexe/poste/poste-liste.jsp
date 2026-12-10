@@ -1,3 +1,4 @@
+<%@ page pageEncoding="UTF-8" contentType="text/html; charset=UTF-8" %>
 <%--
     Document   : produit-fiche
     Created on : 21 mars 2024, 09:44:57

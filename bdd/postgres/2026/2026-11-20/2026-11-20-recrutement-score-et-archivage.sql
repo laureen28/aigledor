@@ -178,3 +178,37 @@ ON CONFLICT (id) DO UPDATE SET
     refuser = EXCLUDED.refuser,
     idrole = EXCLUDED.idrole,
     interdit = EXCLUDED.interdit;
+
+
+INSERT INTO public.menudynamique (id, libelle, icone, href, rang, niveau, id_pere)
+VALUES (
+    'MENDYN_CAHEBDO_01', 
+    'CA Hebdomadaire', 
+    'fa fa-calendar', 
+    'module.jsp?but=vente/analyse/cahebdo.jsp', 
+    10, 
+    3, 
+    'MNDN000000010'
+)
+ON CONFLICT (id) DO UPDATE SET
+    libelle = EXCLUDED.libelle,
+    icone = EXCLUDED.icone,
+    href = EXCLUDED.href,
+    rang = EXCLUDED.rang,
+    niveau = EXCLUDED.niveau,
+    id_pere = EXCLUDED.id_pere;
+
+
+INSERT INTO public.usermenu (id, idmenu, refuser, idrole, interdit)
+VALUES (
+    'UMCAHEBDO01', 
+    'MENDYN_CAHEBDO_01', 
+    '*', 
+    NULL, 
+    0
+)
+ON CONFLICT (id) DO UPDATE SET
+    idmenu = EXCLUDED.idmenu,
+    refuser = EXCLUDED.refuser,
+    idrole = EXCLUDED.idrole,
+    interdit = EXCLUDED.interdit;
