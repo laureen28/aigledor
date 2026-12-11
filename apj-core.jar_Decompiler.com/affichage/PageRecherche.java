@@ -872,6 +872,61 @@ public class PageRecherche extends Page {
       this.tableauRecapDirecte = true;
    }
 
+         public String getHtmlTotalPageCourante() throws Exception {
+      if (this.liste == null || this.liste.length == 0 || this.getColSomme() == null) {
+         return "";
+      }
+
+      String lang = String.valueOf(this.getReq().getSession().getAttribute("lang"));
+      ResourceBundle RB = ResourceBundle.getBundle("text", new Locale(lang));
+      
+      int nbColSomme = this.getColSomme().length;
+      String[] entete = new String[nbColSomme + 2];
+      String[][] data = new String[1][entete.length];
+
+      // 1. Titre et nombre de lignes de la page
+      entete[0] = "";
+      data[0][0] = "Page " + this.getNumPage();
+      entete[1] = RB.getString("nombre");
+      data[0][1] = Utilitaire.formaterSansVirgule(this.liste.length);
+
+      // 2. On utilise la même méthode de calcul que le framework (UserEJB)
+      double[] sommesPage = new double[nbColSomme + 1];
+      for (int i = 0; i < nbColSomme; i++) {
+          sommesPage[i] = 0;
+      }
+      
+      for (ClassMAPTable obj : this.liste) {
+          for (int i = 0; i < nbColSomme; i++) {
+              try {
+                  // On récupère la valeur de la colonne (ex: montantttc)
+                  Object val = CGenUtil.getValeurFieldByMethod(obj, this.getColSomme()[i]);
+                  if (val != null && val instanceof Number) {
+                      sommesPage[i] += ((Number) val).doubleValue();
+                  }
+              } catch (Exception e) {}
+          }
+      }
+
+      // 3. On remplit les entêtes et les données avec nos sommes calculées
+      for(int i = 0; i < nbColSomme; ++i) {
+         data[0][i + 2] = Utilitaire.formaterAr(String.valueOf(sommesPage[i]));
+         entete[i + 2] = RB.getString("sommede") + " " + this.getColSomme()[i];
+      }
+
+      // 4. On demande au framework de générer le HTML !
+      TableauRecherche t = new TableauRecherche(data, entete);
+      t.setTitre(" "); // On ne remet pas le titre "RECAPITULATION" pour ne pas faire doublon
+      t.setIsRecap(true);
+      t.makeHtml();
+      
+      // 5. On change juste la couleur de fond en jaune pour le différencier
+      String htmlJaune = t.getHtml().replace("box-solid table-container recap-table", "box-solid table-container recap-table\" style=\"background-color: #fcf8e3;");
+      
+      return htmlJaune;
+   }
+
+
    public void makeTableauRecap() throws Exception {
       if (!this.tableauRecapDirecte || this.getTableauRecap() == null) {
          String lang = String.valueOf(this.getReq().getSession().getAttribute("lang"));

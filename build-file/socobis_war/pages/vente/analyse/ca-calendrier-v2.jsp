@@ -6,7 +6,6 @@
   To change this template use File | Settings | File Templates.
 --%>
 <%@ page import="affichage.*" %>
-
 <%@page import="java.util.Map"%>
 <%@page import="java.util.HashMap"%>
 <%@ page import="utils.ConstanteAsync" %>

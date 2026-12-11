@@ -1,0 +1,11 @@
+laureen28: dans ce projet on me demande de realiser une nouvelle fonctionnalite comme embaucher , debaucher m changer une employee de son post et voir l historique que a t elle date cette employee etait a ce post , mais avant tout cela j aimerai que tu me dises quelles sont les tables existant dans ce projet , d apres ce qu on m a dit il y a un table personnellle et table professionnelle mais je ne sais pas si il y a un table post aussi , et on m a aussi dit de utiliser les fichiers deja existant je m en souviens plus du .jar la, on extend juste ce fichier pour avoir les fonctionnalites de saisie crud , et les filtres qui marche deja 
+
+GitHub Copilot: 
+
+laureen28: dans ce dossier aigle d or, il existe deja une page qui permet de cree des champs de saisie (formulaire), une fonction qui permet de filtrer, une autre fonction qui permet de rechercher , une fonction qui permet de faire un update mais je me demande bien c est  ou , d apres ce qu on me disait c est dans un point jar , je pesnse c etait apj.core mais je devrais le decompresser , mais est ce que t es capable pour lire dans ce fichier car ici on ne creer pas de nouveau page de saisie , fonction qui permet de rechercher , fonction qui permet de update, fonction filtrer , mais on utilise deja l existant et on l adapte avec la nouvelle fonctionalite . ici la nouvelle fonctionalite  c est de creer une formulaire a completer  pour embauche (saisie personnelle je pense qu il existe deja une table personnelle dans ce projet ) , et une bouton debauche qui lorsqu on cliquera dessus , un employe ou personnelle sera debaucher, aussi une historique des liste de personnnelle , qui permettra de savoir il etait dans quelle post avant , a telle date , a tel departement. a tel magasin 
+, normalement dans ce projet il y a deja un table professionnelle existant , aussi personelle, table mouvement ,
+
+tu vois il y a deja une bouton filtre et une bouton qui permettra de completer une formulaire de saisie et normalement 
+
+compilation
+ant -f .\build-aigledor.xml "-Ddeploy.dir=D:\wildfly-10.1.0.Final\standalone\deployments"

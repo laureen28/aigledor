@@ -123,6 +123,7 @@
          <br>
         <%
             out.println(pr.getTableauRecap().getHtml());
+            out.println(pr.getHtmlTotalPageCourante());
         %>
             <%
                 out.println(pr.getTableau().getHtml());

@@ -105,7 +105,9 @@
             </div>
         </form>
         <%
-            out.println(pr.getTableauRecap().getHtml());%>
+            out.println(pr.getTableauRecap().getHtml());
+            out.println(pr.getHtmlTotalPageCourante());
+        %>
         <br>
         <%
             out.println(pr.getTableau().getHtml());

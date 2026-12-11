@@ -163,28 +163,6 @@
                     "                </a>"
     );
 
-
-    ClassMAPTable[] listePage = pr.getListe();
-    double pageTotalTtc = 0;
-    double pageTotalPaye = 0;
-    double pageTotalReste = 0;
-    double pageTotalTtcAr = 0;
-    double pageTotalPayeAr = 0;
-    double pageTotalResteAr = 0;
-
-    if (listePage != null) {
-        for (ClassMAPTable obj : listePage) {
-            VenteLib vente = (VenteLib) obj;
-            pageTotalTtc += vente.getMontantttc();
-            pageTotalPaye += vente.getMontantpaye();
-            pageTotalReste += vente.getMontantreste();
-            pageTotalTtcAr += vente.getMontantTtcAr();
-            pageTotalPayeAr += vente.getMontantpayeAr();
-            pageTotalResteAr += vente.getMontantresteAr();
-        }
-    }
-
-
 %>
 <script>
     function changerDesignation() {
@@ -248,34 +226,10 @@
         </form>
 
 
-        <div class="box table-box" style="margin-bottom: 15px;">
-            <div class="box-body" style="padding: 0;">
-                <%
-                    out.println(pr.getTableauRecap().getHtml());
-                %>
-                <table class="table" style="margin-bottom: 0; border-top: 1px solid #ddd;">
-                    <tbody>
-                        <tr style="background-color: #fcf8e3;">
-
-                            <td style="width: 15%; font-weight: bold;">Page <%= pr.getNumPage() %></td>
-                            
-                            
-                            <td style="font-weight: bold;"><%= pr.getListe().length %></td>
-                            
-
-                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalTtc)) %></td>
-                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalPaye)) %></td>
-                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalReste)) %></td>
-                            
-                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalTtcAr)) %></td>
-                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalPayeAr)) %></td>
-                            <td style="text-align: right; font-weight: bold;"><%= utilitaire.Utilitaire.formaterAr(String.valueOf(pageTotalResteAr)) %></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
+        <%
+            out.println(pr.getTableauRecap().getHtml());
+            out.println(pr.getHtmlTotalPageCourante());
+        %>
         <br>
 
 

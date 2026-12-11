@@ -1674,7 +1674,7 @@ public class CGenUtil {
          return null;
       } else {
          String t = nombre.trim();
-         t = t.replace(' ', ' ');
+         t = t.replace('\u00A0', ' ');
          t = t.replace(" ", "");
          if (t.indexOf(44) >= 0 && t.indexOf(46) >= 0) {
             t = t.replace(".", "");
